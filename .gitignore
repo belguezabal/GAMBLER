@@ -2,3 +2,5 @@ __pycache__/
 .venv/
 .env
 *.pyc
+state.json
+robot.log
