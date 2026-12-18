@@ -1,7 +1,8 @@
 """Una pasada completa del robot: leer cuotas, detectar y avisar.
 
 Se ejecuta con:  python -m gambler.main
-Pensado para lanzarse cada X minutos desde cron en el servidor.
+Pensado para lanzarse cada 3 horas con el Programador de tareas de Windows
+(ver deploy/instalar_windows.ps1). Las claves se leen del fichero .env.
 
 Para no gastar los 500 créditos/mes de The Odds API, en cada pasada solo se
 consulta UNA liga (va rotando) y cada consulta cuesta 2 créditos.
@@ -16,7 +17,22 @@ from pathlib import Path
 from . import pinnacle, retabet, telegram
 from .detector import find_surebets, find_value_bets
 
-STATE = Path(os.environ.get("GAMBLER_STATE", "state.json"))
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_env(path: Path = ROOT / ".env") -> None:
+    """Lee el fichero .env (CLAVE=valor por línea) y lo pasa a variables de entorno."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_env()
+STATE = Path(os.environ.get("GAMBLER_STATE", ROOT / "state.json"))
 MIN_EV = float(os.environ.get("MIN_EV", "0.03"))  # 3 %
 
 

@@ -14,27 +14,26 @@ y avisa por **Telegram**.
 2. **Detector** (`detector.py`): value bets comparando con Pinnacle sin margen, y surebets
    entre casas (aparecerán cuando haya más de una casa).
 3. **Alertas por Telegram** (`telegram.py`), orquestado por `main.py`.
-4. **Despliegue** gratuito en un servidor en España: pendiente.
+4. **Ejecución en tu ordenador Windows** cada 3 horas con el Programador de tareas
+   (`deploy/instalar_windows.ps1`).
 
-## Puesta en marcha (en tu ordenador)
+## Instalación en Windows
 
-```bash
-python -m venv .venv
-source .venv/bin/activate        # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-playwright install chromium
+1. Instala Python 3.11 o superior desde https://www.python.org (marca "Add python.exe to PATH").
+2. Descarga el proyecto (botón verde "Code" > "Download ZIP" en GitHub, o `git clone`).
+3. Abre PowerShell en la carpeta del proyecto y ejecuta:
 
-# Cuotas de Retabet de la Serie A
-python -m gambler.retabet soccer_italy_serie_a
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File deploy\instalar_windows.ps1
+   ```
 
-# Tests (no necesitan internet)
-python -m pytest
-```
+   Instala todo, te abre el fichero `.env` para que pongas tus claves y programa la
+   tarea "GAMBLER roboadvisor" cada 3 horas (solo corre con el ordenador encendido).
 
-Para Pinnacle crea una clave gratuita en https://the-odds-api.com y guárdala en la
-variable de entorno `ODDS_API_KEY` (nunca en el código).
+Prueba manual: `.venv\Scripts\python.exe -m gambler.main`
+Tests (no necesitan internet): `.venv\Scripts\python.exe -m pytest`
 
-## Configuración (variables de entorno)
+## Configuración (fichero `.env`)
 
 | Variable | Qué es |
 |---|---|
@@ -43,11 +42,5 @@ variable de entorno `ODDS_API_KEY` (nunca en el código).
 | `TELEGRAM_CHAT_ID` | Tu id: escribe algo a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` |
 | `MIN_EV` | Valor mínimo para avisar (por defecto `0.03` = 3 %) |
 
-Una pasada completa (leer, detectar y avisar):
-
-```bash
-python -m gambler.main
-```
-
 Cada pasada consulta una liga (van rotando) y gasta 2 créditos de The Odds API.
-Con 500 créditos al mes, lánzala como mucho cada 3 horas.
+Con 500 créditos al mes, no la lances más de una vez cada 3 horas.
