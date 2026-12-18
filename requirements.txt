@@ -1,0 +1,4 @@
+beautifulsoup4>=4.12
+requests>=2.31
+playwright>=1.45
+pytest>=8
